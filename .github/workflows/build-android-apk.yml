@@ -95,7 +95,7 @@ jobs:
             }
             `;
             gradle = gradle.replace(/buildTypes\s*\{/, signing + "\n    buildTypes {");
-            gradle = gradle.replace(/release\s*\{/, "release {\n            signingConfig signingConfigs.release");
+            gradle = gradle.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/, "$1\n            signingConfig signingConfigs.release");
             fs.writeFileSync(file, gradle, "utf8");
             console.log("Release signing configured from secrets.");
           '
