@@ -36,35 +36,16 @@ jobs:
             yes | "$SDK_BIN" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Restore or create persistent Android signing keystore
-        id: keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: setara-android-signing-keystore-v1
-
-      - name: Ensure consistent APK signing certificate
+      - name: Decode release keystore from secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p ~/.android
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Using repository secret signing keystore..."
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > ~/.android/debug.keystore
-          elif [ ! -f ~/.android/debug.keystore ]; then
-            echo "Generating persistent debug keystore (cached for all future updates)..."
-            keytool -genkeypair -v \
-              -keystore ~/.android/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Setara Aljabar,O=Setara,C=ID"
-          else
-            echo "Restored persistent debug keystore from cache."
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing"
+            exit 1
           fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "Release keystore decoded from secret."
 
       - name: Install dependencies & build web bundle
         run: |
@@ -93,11 +74,41 @@ jobs:
             console.log(`Updated Android build.gradle -> versionCode=${vCode}, versionName=${vName}`);
           '
 
-      - name: Compile Debug APK
+      - name: Configure release signing from secrets
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = "android/app/build.gradle";
+            let gradle = fs.readFileSync(file, "utf8");
+            const signing = `
+            signingConfigs {
+                release {
+                    storeFile file(System.getenv("RUNNER_TEMP") + "/release.keystore")
+                    storePassword System.getenv("ANDROID_KEYSTORE_PASS")
+                    keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                    keyPassword System.getenv("ANDROID_KEY_PASS")
+                }
+            }
+            `;
+            gradle = gradle.replace(/buildTypes\s*\{/, signing + "\n    buildTypes {");
+            gradle = gradle.replace(/release\s*\{/, "release {\n            signingConfig signingConfigs.release");
+            fs.writeFileSync(file, gradle, "utf8");
+            console.log("Release signing configured from secrets.");
+          '
+
+      - name: Compile Release APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Prepare Release APK file & tag
         id: release_meta
@@ -109,7 +120,7 @@ jobs:
             TAG_NAME="v1.0.${GITHUB_RUN_NUMBER}"
           fi
           APK_FILE="Setara-${TAG_NAME}.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "${APK_FILE}"
+          cp android/app/build/outputs/apk/release/app-release.apk "${APK_FILE}"
           echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_file=${APK_FILE}" >> "$GITHUB_OUTPUT"
 
