@@ -1,0 +1,3 @@
+# Notes
+
+Personal profile repository.
