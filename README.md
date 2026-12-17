@@ -1,54 +1,58 @@
-# Setara — Timbangan Pindah Ruas
+# Setara — The Balancing Scale
 
-**Setara** adalah permainan belajar aljabar untuk anak Indonesia. Pemain belajar konsep **pindah ruas** dengan cara menyeimbangkan timbangan: apa yang dilakukan di satu sisi, harus dilakukan juga di sisi lain.
+**English** | [Bahasa Indonesia](README.id.md)
 
-Gratis, ringan, dan bisa dimainkan tanpa internet setelah terpasang di Android.
+**Setara** is an algebra learning game for Indonesian kids. Players learn **moving terms across an equation** by balancing a scale: whatever you do to one side, you must do to the other.
 
-## Cara Bermain
+Free, lightweight, and playable offline once installed on Android.
 
-1. Lihat persamaan di atas timbangan, misalnya `x + 3 = 7`.
-2. Pindahkan atau kurangi beban di kedua sisi sampai `x` sendirian.
-3. Timbangan yang seimbang berarti langkahmu benar.
-4. Selesaikan bab demi bab, dari persamaan paling sederhana sampai yang lebih menantang, sambil mengikuti cerita Kibo dan kawan-kawannya.
+![Setara screenshot](docs/screenshot.jpg)
 
-## Fitur
+## How to Play
 
-- Belajar pindah ruas secara visual lewat timbangan, bukan hafalan rumus.
-- Bab cerita dengan karakter-karakter laut yang lucu.
-- Bisa dipasang di Android dan dimainkan offline.
-- Ringan, tanpa iklan, tanpa akun.
+1. Look at the equation on the scale, for example `x + 3 = 7`.
+2. Move or remove weights on both sides until `x` stands alone.
+3. A balanced scale means your step was correct.
+4. Finish chapter after chapter, from the simplest equations to harder ones, following Kibo and friends.
 
-## Unduh
+## Features
 
-APK Android terbaru ada di halaman [Releases](https://github.com/erkaltet/setara/releases).
+- Learn moving terms visually through a scale, not by memorizing formulas.
+- Story chapters with cute sea characters.
+- Installable on Android, playable offline.
+- Lightweight, no ads, no account.
 
-> Jika sebelumnya sudah terpasang versi lama dengan tanda tangan berbeda, hapus pasang (uninstall) sekali dulu, lalu pasang versi terbaru. Pembaruan berikutnya bisa langsung menimpa.
+## Download
 
-## Menjalankan Secara Lokal
+The latest Android APK is on the [Releases](https://github.com/erkaltet/setara/releases) page.
+
+> If an older version with a different signature is already installed, uninstall it once first, then install the latest. Later updates install over the top.
+
+## Run Locally
 
 ```bash
 bun install
 bun run dev
 ```
 
-Lalu buka alamat yang ditampilkan Vite di terminal.
+Then open the address Vite prints in your terminal.
 
-Build produksi:
+Production build:
 
 ```bash
 bun run build
 ```
 
-## Teknologi
+## Tech
 
 - React + TypeScript + Vite
 - Tailwind CSS
-- Capacitor untuk Android
+- Capacitor for Android
 
-## Berkontribusi
+## Contributing
 
-Lihat [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Lisensi
+## License
 
-Belum ditentukan. Hubungi pemilik repo untuk penggunaan di luar pembelajaran pribadi.
+Not yet decided. Contact the repo owner for use beyond personal learning.
